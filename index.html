@@ -1,0 +1,456 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AmbosGeo | Uniformes médicos</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f7fb;
+  color: #17345c;
+}
+
+header {
+  background: #102d55;
+  color: white;
+  text-align: center;
+  padding: 30px 15px;
+}
+
+header h1 { margin: 0; font-size: 34px; }
+header p { color: #d8e8fa; }
+
+.container {
+  max-width: 1100px;
+  margin: auto;
+  padding: 25px 15px;
+}
+
+.products {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 22px;
+}
+
+.product {
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 3px 12px #00000012;
+}
+
+.product img {
+  width: 100%;
+  height: 250px;
+  object-fit: cover;
+  background: #e8eef5;
+}
+
+.product-content { padding: 18px; }
+
+.product h2 { margin-top: 0; }
+
+label {
+  display: block;
+  margin-top: 13px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+select, input {
+  width: 100%;
+  padding: 11px;
+  margin-top: 6px;
+  border: 1px solid #ccd6e2;
+  border-radius: 7px;
+  background: white;
+}
+
+.price {
+  color: #087bbd;
+  font-size: 23px;
+  font-weight: bold;
+  margin: 15px 0;
+}
+
+.detail {
+  background: #f4f7fb;
+  border-radius: 8px;
+  padding: 12px;
+  margin-top: 12px;
+}
+
+.detail h3 {
+  font-size: 15px;
+  margin: 0 0 5px;
+}
+
+button {
+  width: 100%;
+  border: 0;
+  padding: 14px;
+  margin-top: 18px;
+  border-radius: 7px;
+  background: #087bbd;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover { background: #075d91; }
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #718096;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>AmbosGeo</h1>
+  <p>MEDICINA • ESTÉTICA • ESTUDIANTES</p>
+  <p>Uniformes diseñados para acompañarte</p>
+</header>
+
+<main class="container">
+  <h2>Nuestros productos</h2>
+  <div class="products" id="products"></div>
+</main>
+
+<footer>AmbosGeo © 2026</footer>
+
+<script>
+
+// ======================================
+// CONFIGURACIÓN GENERAL
+// ======================================
+
+// Reemplazar por tu número real.
+// Argentina: 549 + código de área + número.
+// Sin +, espacios ni guiones.
+
+const WHATSAPP = "54911XXXXXXXX";
+
+
+// ======================================
+// PRODUCTOS
+// ======================================
+//
+// PARA AGREGAR UN PRODUCTO:
+// Copiar un bloque completo y modificar sus datos.
+//
+// Los precios son de ejemplo.
+// Las imágenes deben estar dentro de la carpeta images.
+//
+// Cada prenda tiene sus propios colores y talles.
+// El conjunto permite elegir talle y color por separado
+// para chaqueta y pantalón.
+//
+
+const productos = [
+
+  {
+    nombre: "Ambo Clásico",
+    descripcion: "Conjunto de chaqueta y pantalón.",
+    imagen: "images/ambo-clasico.jpg",
+
+    conjunto: {
+      precio: 45000
+    },
+
+    chaqueta: {
+      precio: 28000,
+      colores: ["Azul marino", "Negro", "Celeste"],
+      talles: ["XS", "S", "M", "L", "XL", "XXL"]
+    },
+
+    pantalon: {
+      precio: 25000,
+      colores: ["Azul marino", "Negro", "Celeste"],
+      talles: ["XS", "S", "M", "L", "XL", "XXL"]
+    }
+  },
+
+  {
+    nombre: "Ambo Premium",
+    descripcion: "Modelo de terminación premium.",
+    imagen: "images/ambo-premium.jpg",
+
+    conjunto: {
+      precio: 58000
+    },
+
+    chaqueta: {
+      precio: 35000,
+      colores: ["Negro", "Azul marino"],
+      talles: ["S", "M", "L", "XL"]
+    },
+
+    pantalon: {
+      precio: 32000,
+      colores: ["Negro", "Azul marino"],
+      talles: ["S", "M", "L", "XL"]
+    }
+  }
+
+];
+
+
+// ======================================
+// FUNCIONES AUXILIARES
+// ======================================
+
+const contenedor = document.getElementById("products");
+
+function crearElemento(tag, texto, clase) {
+  const elemento = document.createElement(tag);
+
+  if (texto !== undefined) elemento.textContent = texto;
+  if (clase) elemento.className = clase;
+
+  return elemento;
+}
+
+function crearSelector(opciones) {
+  const select = document.createElement("select");
+
+  opciones.forEach(opcion => {
+    const option = document.createElement("option");
+    option.value = opcion;
+    option.textContent = opcion;
+    select.appendChild(option);
+  });
+
+  return select;
+}
+
+function formatoPrecio(precio) {
+  return precio.toLocaleString("es-AR", {
+    style: "currency",
+    currency: "ARS",
+    maximumFractionDigits: 0
+  });
+}
+
+
+// ======================================
+// CONSTRUIR CADA PRODUCTO
+// ======================================
+
+productos.forEach(producto => {
+
+  const tarjeta = crearElemento("article", undefined, "product");
+
+  const imagen = document.createElement("img");
+  imagen.src = producto.imagen;
+  imagen.alt = producto.nombre;
+  imagen.onerror = () => {
+    imagen.alt = "Imagen no disponible: " + producto.nombre;
+  };
+
+  tarjeta.appendChild(imagen);
+
+  const contenido = crearElemento("div", undefined, "product-content");
+  tarjeta.appendChild(contenido);
+
+  contenido.appendChild(crearElemento("h2", producto.nombre));
+  contenido.appendChild(crearElemento("p", producto.descripcion));
+
+  contenido.appendChild(crearElemento("label", "Modalidad de compra"));
+
+  const modalidad = crearSelector([
+    "Conjunto completo",
+    "Chaqueta individual",
+    "Pantalón individual"
+  ]);
+
+  contenido.appendChild(modalidad);
+
+  const opcionesPrendas = crearElemento("div");
+  contenido.appendChild(opcionesPrendas);
+
+  const precio = crearElemento("div", "", "price");
+  contenido.appendChild(precio);
+
+  contenido.appendChild(crearElemento("label", "Cantidad"));
+
+  const cantidad = document.createElement("input");
+  cantidad.type = "number";
+  cantidad.min = "1";
+  cantidad.max = "99";
+  cantidad.value = "1";
+
+  contenido.appendChild(cantidad);
+
+  const total = crearElemento("p", "");
+  contenido.appendChild(total);
+
+  const boton = crearElemento("button", "Consultar por WhatsApp");
+  boton.type = "button";
+  contenido.appendChild(boton);
+
+
+  // ------------------------------------
+  // CAMPOS DE CADA PRENDA
+  // ------------------------------------
+
+  let seleccionActual = [];
+
+  function agregarPrenda(nombre, datos) {
+
+    const bloque = crearElemento("div", undefined, "detail");
+
+    bloque.appendChild(crearElemento("h3", nombre));
+
+    const etiquetaColor = crearElemento("label", "Color");
+    bloque.appendChild(etiquetaColor);
+
+    const color = crearSelector(datos.colores);
+    bloque.appendChild(color);
+
+    const etiquetaTalle = crearElemento("label", "Talle");
+    bloque.appendChild(etiquetaTalle);
+
+    const talle = crearSelector(datos.talles);
+    bloque.appendChild(talle);
+
+    opcionesPrendas.appendChild(bloque);
+
+    seleccionActual.push({
+      nombre,
+      color,
+      talle
+    });
+  }
+
+
+  // ------------------------------------
+  // ACTUALIZAR PRECIO Y OPCIONES
+  // ------------------------------------
+
+  function actualizar() {
+
+    opcionesPrendas.replaceChildren();
+    seleccionActual = [];
+
+    let precioUnitario = 0;
+
+    if (modalidad.value === "Conjunto completo") {
+
+      precioUnitario = producto.conjunto.precio;
+
+      agregarPrenda("Chaqueta", producto.chaqueta);
+      agregarPrenda("Pantalón", producto.pantalon);
+
+    } else if (modalidad.value === "Chaqueta individual") {
+
+      precioUnitario = producto.chaqueta.precio;
+
+      agregarPrenda("Chaqueta", producto.chaqueta);
+
+    } else {
+
+      precioUnitario = producto.pantalon.precio;
+
+      agregarPrenda("Pantalón", producto.pantalon);
+    }
+
+    precio.textContent = formatoPrecio(precioUnitario);
+
+    actualizarTotal();
+
+    return precioUnitario;
+  }
+
+
+  function actualizarTotal() {
+
+    const numero = Number(cantidad.value);
+    const precioUnitario = modalidad.value === "Conjunto completo"
+      ? producto.conjunto.precio
+      : modalidad.value === "Chaqueta individual"
+        ? producto.chaqueta.precio
+        : producto.pantalon.precio;
+
+    if (!Number.isInteger(numero) || numero < 1 || numero > 99) {
+      total.textContent = "Ingresá una cantidad válida.";
+      return;
+    }
+
+    total.textContent = "Total estimado: " +
+      formatoPrecio(precioUnitario * numero);
+  }
+
+
+  modalidad.addEventListener("change", actualizar);
+  cantidad.addEventListener("input", actualizarTotal);
+
+
+  // ------------------------------------
+  // GENERAR PEDIDO DE WHATSAPP
+  // ------------------------------------
+
+  boton.addEventListener("click", () => {
+
+    const numero = Number(cantidad.value);
+
+    if (!/^\d{10,15}$/.test(WHATSAPP)) {
+      alert("Primero configurá el número de WhatsApp en el código.");
+      return;
+    }
+
+    if (!Number.isInteger(numero) || numero < 1 || numero > 99) {
+      alert("Ingresá una cantidad válida.");
+      return;
+    }
+
+    const precioUnitario = modalidad.value === "Conjunto completo"
+      ? producto.conjunto.precio
+      : modalidad.value === "Chaqueta individual"
+        ? producto.chaqueta.precio
+        : producto.pantalon.precio;
+
+    let mensaje =
+      "Hola AmbosGeo! Quiero consultar por este producto:\n\n" +
+      "Producto: " + producto.nombre + "\n" +
+      "Modalidad: " + modalidad.value + "\n";
+
+    seleccionActual.forEach(prenda => {
+      mensaje +=
+        "\n" + prenda.nombre + ":\n" +
+        "Color: " + prenda.color.value + "\n" +
+        "Talle: " + prenda.talle.value + "\n";
+    });
+
+    mensaje +=
+      "\nCantidad: " + numero + "\n" +
+      "Precio unitario estimado: " + formatoPrecio(precioUnitario) + "\n" +
+      "Total estimado: " + formatoPrecio(precioUnitario * numero) + "\n\n" +
+      "¿Podrían confirmarme disponibilidad?";
+
+    const url =
+      "https://wa.me/" + WHATSAPP +
+      "?text=" + encodeURIComponent(mensaje);
+
+    window.open(url, "_blank");
+  });
+
+
+  actualizar();
+  contenedor.appendChild(tarjeta);
+
+});
+
+</script>
+
+</body>
+</html>
